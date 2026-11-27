@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each signed-in user can only touch their own watchlist. Nothing else is readable or writable.
+    match /users/{uid}/watchlist/{filmId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && filmId.size() <= 40
+        && request.resource.data.keys().hasOnly(['id', 'title', 'year', 'kind', 'rating', 'img', 'backdrop', 'tmdb', 'accent', 'addedAt'])
+        && request.resource.data.id == filmId
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.kind in ['film', 'series']
+        && request.resource.data.year is number && request.resource.data.rating is number;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

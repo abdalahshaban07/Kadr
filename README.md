@@ -1,70 +1,27 @@
-# Getting Started with Create React App
+# Kadr (كادر) source, reconstructed 2026-11-25
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Status: RECONSTRUCTION, not the original archive. It was rebuilt from the Nov 23 base archive plus the recorded file edits
+of the two build workers. Verification: `npm ci && npm run build` with the live public web config produces
+index.html, assets/index-BT36GPqP.js and assets/index-8UhH9XY8.css byte-identical to what https://kadr-cinema-4477e.web.app serves.
+Also: `tsc --noEmit` clean, 25 vitest tests pass (`npm test`), proxy/worker.test.js passes.
+Not verified: `npm run test:rules` (needs the Firebase emulator and Java), and the deployed Cloudflare Worker code itself
+(proxy/worker.js is the recorded final version; the deployed copy was pasted into the Cloudflare dashboard and cannot be diffed from here).
 
-## Available Scripts
+## Parts
+- React 18 + Vite + TypeScript front end, Framer Motion for the film-open transition.
+- `proxy/worker.js`: Cloudflare Worker that hides the TMDB key. Allow-listed routes, origin allow-list. Secret name: `TMDB_KEY`.
+- `firestore.rules`, `firebase.json`: per-user watchlist at users/{uid}/watchlist/{filmId}, nothing else readable.
+- `src/account.ts`: Google sign-in + synced watchlist (active only when the Firebase env values are set).
 
-In the project directory, you can run:
+## Setup (all free tier, no card)
+1. TMDB: create a free API key on your own TMDB account.
+2. Cloudflare: create a Worker, paste `proxy/worker.js`, add the key as a secret named `TMDB_KEY`. Copy the Worker URL.
+3. Firebase: create a project, enable Google sign-in (Authentication), create Firestore, deploy `firestore.rules`,
+   add the hosting domain under Authentication > Authorized domains, register a web app and copy its public config.
+4. Copy `.env.example` to `.env.local`, fill it in.
+5. `npm ci && npm run build`, then deploy `dist/` (Firebase Hosting).
+Without VITE_CATALOG_URL the app falls back to the keyless TVmaze + Studio Ghibli catalogue.
 
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Known gaps
+- The original `package-lock.json` was not recovered. The lock here was regenerated with the dependency ranges recorded in the build (firebase ^11, framer-motion latest at install time, @firebase/rules-unit-testing ^4, firebase-tools ^13). The build output matched live anyway.
+- Test-only helpers (e2e scripts, screenshots, videos) were not recovered or included.
